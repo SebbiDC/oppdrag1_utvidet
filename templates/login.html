@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form action="{{ url_for('login') }}" method="POST" class="lage_bruker">
+
+    <div class="registrer">       
+        <div id="email">
+        <label for="email">E-post</label>
+        <input type="email" name="epost" id="epost" required>    
+        </div>
+        
+        <div id="passord">
+        <label for="passord">Passord (8 tegn)</label>
+        <input type="password" id="passord" name="passord" minlength="8" required>
+        </div>
+        
+        <div id="send">
+        <button type="submit">Logg inn</button>    
+        </div>
+        
+    </div>
+    </form>
+
+{% endblock %}

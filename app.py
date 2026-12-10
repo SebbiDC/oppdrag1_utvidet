@@ -61,6 +61,13 @@ def registrering():
 
     return render_template("registrering.html", title="Registrering", spill=spill)
 
+@app.route("/login")
+def login():
+    epost = request.form["epost"]
+    passord = request.form["passord"]
+
+    return render_template("login.html", title="Logg inn")
+
 
 @app.route("/lagre", methods=["POST"])
 def lagre_bruker():
@@ -77,19 +84,19 @@ def lagre_bruker():
         koble_til_database() as forbindelse,
         forbindelse.cursor() as peker,
     ):
-        sql = (
-            "INSERT INTO bruker "
-            "(fornavn, etternavn, epost, passord_hash, telefon, bosted, vert) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s)"
-        )
-        verdier = (fornavn, etternavn, epost, passord_hash, telefon, bosted, vert)
-        peker.execute(sql, verdier)
+
+        vert_id = None
+        if vert:
+            peker.execute("INSERT INTO vert (spill_id) VALUES (%s)", (spill_id,))
+            vert_id = peker.lastrowid
 
         sql = (
-            "UPDATE vert SET spill_id = %s "
-            "WHERE vert_id = (SELECT vert_id FROM bruker WHERE epost = %s)"
+            "INSERT INTO bruker "
+            "(fornavn, etternavn, epost, passord_hash, telefon, bosted, vert, vert_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         )
-        peker.execute(sql, (spill_id, epost))
+        peker.execute(sql, (fornavn, etternavn, epost, passord_hash, telefon, bosted, vert, vert_id))
+        
         forbindelse.commit()
 
     return redirect(url_for("show_db"))
