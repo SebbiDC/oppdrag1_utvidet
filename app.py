@@ -31,15 +31,15 @@ def om():
 @app.route("/show_db")
 def show_db():
     with (
-        koble_til_database() as forbindelse,
-        forbindelse.cursor() as peker,
+        koble_til_database() as forbindelse, 
+        forbindelse.cursor() as peker, #det som komuniserer mellom databsasen og nettsiden.
     ):
         sql = (
             "SELECT bruker_id, fornavn, etternavn, epost, telefon, bosted, vert "
             "FROM bruker ORDER BY fornavn"
         )
         peker.execute(sql)
-        brukere = peker.fetchall()
+        brukere = peker.fetchall() #select * from brukere
 
         sql = "SELECT spill_id, navn, spillere FROM brettspill ORDER BY navn"
         peker.execute(sql)
@@ -88,16 +88,17 @@ def lagre_bruker():
         vert_id = None
         if vert:
             peker.execute("INSERT INTO vert (spill_id) VALUES (%s)", (spill_id,))
-            vert_id = peker.lastrowid
+            vert_id = peker.lastrowid #finner id til raden
 
-        sql = (
+        sql = ( # navnene på radene i sql vi skal gi verdier til
             "INSERT INTO bruker "
             "(fornavn, etternavn, epost, passord_hash, telefon, bosted, vert, vert_id) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         )
+        # legger till vedirene med python variablene sine verdier.
         peker.execute(sql, (fornavn, etternavn, epost, passord_hash, telefon, bosted, vert, vert_id))
         
-        forbindelse.commit()
+        forbindelse.commit() # lagre databasen
 
     return redirect(url_for("show_db"))
 
